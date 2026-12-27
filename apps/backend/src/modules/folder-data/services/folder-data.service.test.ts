@@ -187,6 +187,47 @@ describe('FolderDataService', () => {
     }
   });
 
+  it('searches matching nested files and folders while ignoring .git', async () => {
+    const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'folder-data-search-'));
+    temporaryDirectories.push(rootDirectory);
+    await fs.mkdir(path.join(rootDirectory, 'music-album', '.git'), { recursive: true });
+    await fs.writeFile(path.join(rootDirectory, 'music-album', 'song.mp3'), Buffer.from('song'));
+    await fs.writeFile(path.join(rootDirectory, 'music-album', '.git', 'hidden.mp3'), Buffer.from('hidden'));
+
+    const filesService = {
+      getFileInspection: vi.fn(async (parameters: { key: string }) => {
+        return buildStoredFile(path.basename(parameters.key));
+      }),
+    };
+    const service = new FolderDataService({
+      filesLocation: new FilesLocation({ fs: rootDirectory, src: '/content' }),
+      filesService: filesService as never,
+    });
+
+    const results = await service.searchContent({ query: 'music', slugPrefix: '/explorer' });
+
+    expect(
+      results.map((item) => {
+        return `${item.itemType}:${item.name}`;
+      }),
+    ).toEqual(['FOLDER:music-album', 'FILE:song.mp3']);
+    expect(filesService.getFileInspection).toHaveBeenCalledOnce();
+
+    const prefixed = await service.searchContent({ query: 'explorer/music-album/so', slugPrefix: '/explorer' });
+    expect(
+      prefixed.map((item) => {
+        return item.name;
+      }),
+    ).toEqual(['song.mp3']);
+    const allPrefixed = await service.searchContent({ query: '/explorer', slugPrefix: '/explorer' });
+    expect(
+      allPrefixed.map((item) => {
+        return item.name;
+      }),
+    ).toEqual(['music-album', 'song.mp3']);
+    await expect(service.searchContent({ query: '/explorer', slugPrefix: '/other' })).resolves.toEqual([]);
+  });
+
   it('finds the folder containing the newest file without comparing directory mtime', async () => {
     const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'folder-data-'));
     temporaryDirectories.push(rootDirectory);

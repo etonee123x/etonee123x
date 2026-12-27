@@ -13,6 +13,7 @@ import { PostSlugGenerator } from '@/modules/posts/services/post-slug-generator'
 
 interface MockedPostsRepo {
   findAllPosts: ReturnType<typeof vi.fn>;
+  searchPosts: ReturnType<typeof vi.fn>;
   findFirstPosts: ReturnType<typeof vi.fn>;
   findPostsAroundPostSlug: ReturnType<typeof vi.fn>;
   findPostsByCursorPrevious: ReturnType<typeof vi.fn>;
@@ -31,6 +32,7 @@ interface MockedFilesService {
 const buildService = () => {
   const postsRepo: MockedPostsRepo = {
     findAllPosts: vi.fn().mockResolvedValue({ rows: [] }),
+    searchPosts: vi.fn().mockResolvedValue([]),
     findFirstPosts: vi.fn(),
     findPostsAroundPostSlug: vi.fn(),
     findPostsByCursorPrevious: vi.fn(),
@@ -106,6 +108,25 @@ describe('PostsService', () => {
       }),
     ).resolves.toBe(page);
     expect(postsRepo.findAllPosts).toHaveBeenCalledOnce();
+  });
+
+  it('returns matching posts with bounded excerpts or null for non-text matches', async () => {
+    const { service, postsRepo } = buildService();
+    const matchingPosts = [
+      { slug: 'one', text: `${'a'.repeat(50)}\nMUSIC ${'b'.repeat(100)}` },
+      { slug: 'two', text: 'Music at the start' },
+      { slug: 'music', text: 'Other text' },
+      { slug: 'unicode', text: `${'a'.repeat(40)}İ 👨‍👩‍👧‍👦 MUSIC` },
+    ];
+    postsRepo.searchPosts.mockResolvedValue(matchingPosts);
+
+    await expect(service.searchPosts({ query: 'Music', slugPrefix: '/blog' })).resolves.toEqual([
+      { data: matchingPosts[0], preview: `...${'a'.repeat(34)} MUSIC ${'b'.repeat(79)}...` },
+      { data: matchingPosts[1], preview: 'Music at the start' },
+      { data: matchingPosts[2], preview: null },
+      { data: matchingPosts[3], preview: `...${'a'.repeat(31)}İ 👨‍👩‍👧‍👦 MUSIC` },
+    ]);
+    expect(postsRepo.searchPosts).toHaveBeenCalledWith({ query: 'Music', slugPrefix: '/blog' });
   });
 
   it('throws 404 when around-post query returns null', async () => {

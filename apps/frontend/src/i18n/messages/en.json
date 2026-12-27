@@ -33,7 +33,8 @@
   "GetExplorerDescription": {
     "common": {
       "soWhatWeHaveHere": "Hmm-m, what do we have here? Folder {folderName}{fileDescription} and other folders and files; with music, pictures, videos",
-      "watch": ", watch the {type} {fileName}",
+      "watch": ", watch the {watchableType} {fileName}",
+      "checkOutFile": ", check out file {fileName}",
       "image": "image",
       "video": "video"
     },
@@ -73,6 +74,16 @@
   "Metadata": {
     "etonee123xSiteLogo": "etonee123x site logo"
   },
+  "Search": {
+    "search": "Search",
+    "blogCount": "Blog ({count})",
+    "contentCount": "Content ({count})",
+    "searching": "Searching…",
+    "noResults": "No results",
+    "couldNotSearch": "Search failed. Try again.",
+    "searchDialogDescription": "Search blog and content.",
+    "enterAtLeastThreeCharacters": "Enter at least 3 characters to search."
+  },
   "TheHeader": {
     "etonee123x": "etonee123x",
     "blog": "Blog",
@@ -107,6 +118,9 @@
     "cancel": "Cancel",
     "couldNotSavePost": "Failed to save post",
     "thereAreNoMorePosts": "There are no more posts"
+  },
+  "PostSearchResult": {
+    "attachmentCount": "{count, plural, one {# attachment} other {# attachments}}"
   },
   "PostDescription": {
     "aPostInMyBlog": "A post in my blog, created on {date}. Attachments: {count}"
@@ -162,7 +176,7 @@
   },
   "ShareButton": {
     "share": "Share",
-    "copied": "Copied!"
+    "shared": "Shared!"
   },
   "DownloadButton": {
     "downloadFile": "Download file ({size})",

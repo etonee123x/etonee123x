@@ -5,7 +5,8 @@
 @theme {
   --z-index-player: 10;
   --z-index-footer: 10;
-  --z-index-header: 10;
+  /* Keep the header and its search backdrop above sticky page content. */
+  --z-index-header: 20;
   --z-index-modal: 100;
   --z-index-explorer-navbar: 10;
 
@@ -172,6 +173,10 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  h1 {
+    @apply text-3xl font-semibold;
+  }
 }
 
 @utility on-focus {
@@ -183,10 +188,6 @@
 @layer components {
   .layout-container {
     @apply px-(--container-padding);
-  }
-
-  .h1 {
-    @apply text-3xl font-semibold;
   }
 }
 

@@ -6,6 +6,7 @@ import type { FilesService } from '@/infrastructure/files/services/files.service
 import type { StoredFile } from '@/shared/domain/stored-file/stored-file';
 import type { FilesLocation } from '@/infrastructure/files/locations/files-location';
 import { resolveSafePath } from '@/utils/safe-path';
+import type { SearchModules } from '@/shared/domain/search/search.domain';
 
 const PROHIBITED_ELEMENTS_NAMES = new Set(['.git']);
 
@@ -78,6 +79,66 @@ export class FolderDataService {
     };
 
     return collectPaths('/');
+  }
+
+  /**
+   * Finds matching names and paths using the module's route prefix.
+   */
+  async searchContent(parameters: { query: string } & NonNullable<SearchModules['explorer']>) {
+    const normalizedQuery = parameters.query.toLowerCase();
+
+    const collectMatches = async (relativeDirectory: string) => {
+      const items = await nodeFsPromises.readdir(this.pathAsRelativeUrlToSystemPath(relativeDirectory), {
+        withFileTypes: true,
+      });
+      const matches: Array<
+        | {
+            name: string;
+            path: string;
+            itemType: (typeof ITEM_TYPES)['FOLDER'];
+            _meta: { createdAt: number; updatedAt: number };
+          }
+        | (StoredFile & { path: string })
+      > = [];
+
+      for (const item of items) {
+        if (PROHIBITED_ELEMENTS_NAMES.has(item.name) || (!item.isDirectory() && !item.isFile())) {
+          continue;
+        }
+
+        const relativePath = nodePath.posix.join(relativeDirectory, item.name);
+        const isMatchesQuery = [item.name, `${parameters.slugPrefix}${relativePath}`].some((value) => {
+          return value.toLowerCase().includes(normalizedQuery);
+        });
+
+        if (item.isDirectory()) {
+          if (isMatchesQuery) {
+            const stat = await nodeFsPromises.stat(this.pathAsRelativeUrlToSystemPath(relativePath));
+            matches.push({
+              name: item.name,
+              path: encodeUrlPath(relativePath),
+              itemType: ITEM_TYPES.FOLDER,
+              _meta: {
+                createdAt: stat.birthtimeMs,
+                updatedAt: stat.mtimeMs,
+              },
+            });
+          }
+
+          matches.push(...(await collectMatches(relativePath)));
+        } else if (isMatchesQuery) {
+          const file = await this.filesService.getFileInspection({ key: relativePath });
+          matches.push({
+            ...file,
+            path: encodeUrlPath(relativePath),
+          });
+        }
+      }
+
+      return matches;
+    };
+
+    return collectMatches('/');
   }
 
   /**

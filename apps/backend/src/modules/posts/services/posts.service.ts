@@ -10,6 +10,7 @@ import type { StoredFile } from '@/shared/domain/stored-file/stored-file';
 import type { PostSlugGenerator } from './post-slug-generator';
 import type { TagRevalidator } from '@/infrastructure/revalidation/tag-revalidator';
 import { logger } from '@/shared/logger';
+import type { SearchModules } from '@/shared/domain/search/search.domain';
 
 export class PostsService {
   /**
@@ -26,6 +27,50 @@ export class PostsService {
   Maximum number of characters allowed in post text.
   */
   static readonly MAX_POST_TEXT_LENGTH = 10_000;
+
+  /**
+  Maximum graphemes included before and after a search match.
+  */
+  private static readonly POST_PREVIEW_CONTEXT = { before: 35, after: 80 } as const;
+
+  /**
+   * Returns a short excerpt around the first text match, preserving the original casing.
+   */
+  private static getPostPreview(text: string, query: string) {
+    const index = text.toLowerCase().indexOf(query);
+
+    if (index === -1) {
+      return null;
+    }
+
+    // Map lowercase offsets back to the original text because case conversion can expand characters.
+    const characters = Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text),
+      ({ segment }) => {
+        return segment;
+      },
+    );
+    let lowerOffset = 0;
+    let startIndex = 0;
+    let endIndex = characters.length;
+    for (const [characterIndex, character] of characters.entries()) {
+      const nextOffset = lowerOffset + character.toLowerCase().length;
+      if (lowerOffset <= index && index < nextOffset) {
+        startIndex = characterIndex;
+      }
+      if (lowerOffset < index + query.length && index + query.length <= nextOffset) {
+        endIndex = characterIndex + 1;
+        break;
+      }
+      lowerOffset = nextOffset;
+    }
+
+    const start = Math.max(0, startIndex - this.POST_PREVIEW_CONTEXT.before);
+    const end = Math.min(characters.length, endIndex + this.POST_PREVIEW_CONTEXT.after);
+    const excerpt = characters.slice(start, end).join('').replaceAll(/\s+/g, ' ').trim();
+
+    return [...(start > 0 ? ['...'] : []), excerpt, ...(end < characters.length ? ['...'] : [])].join('');
+  }
 
   private readonly postsRepo: PostsRepo;
   private readonly filesService: FilesService;
@@ -110,6 +155,18 @@ export class PostsService {
     if (totalAttachmentSize > PostsService.MAX_POST_ATTACHMENTS_SIZE_BYTES) {
       throw new AppError(413, 'Payload Too Large');
     }
+  }
+
+  /**
+   * Returns matching posts with excerpts, using the module's route prefix.
+   */
+  async searchPosts(parameters: { query: string } & NonNullable<SearchModules['blog']>) {
+    const posts = await this.postsRepo.searchPosts(parameters);
+    const query = parameters.query.toLowerCase();
+
+    return posts.map((post) => {
+      return { data: post, preview: PostsService.getPostPreview(post.text, query) };
+    });
   }
 
   /**

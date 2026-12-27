@@ -4,9 +4,14 @@ import type { Post } from '../entities/post.entity';
 import { PgRepo } from '@/infrastructure/database/pg.repo';
 import type { StoredFile } from '@/shared/domain/stored-file/stored-file';
 import type { PostsRepo } from './posts.repo';
+import type { SearchModules } from '@/shared/domain/search/search.domain';
 
 export class PostsPgRepo extends PgRepo implements PostsRepo {
   async findAllPosts(): Promise<CursorPage<Post>> {
+    throw new Error('Not implemented');
+  }
+
+  async searchPosts(parameters: { query: string } & NonNullable<SearchModules['blog']>): Promise<Array<Post>> {
     throw new Error('Not implemented');
   }
 

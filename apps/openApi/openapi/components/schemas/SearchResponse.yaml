@@ -1,0 +1,13 @@
+type: object
+properties:
+  total:
+    type: integer
+    minimum: 0
+    description: Total number of matching results
+  results:
+    type: array
+    items:
+      $ref: ./SearchResultItem.yaml
+required:
+  - total
+  - results

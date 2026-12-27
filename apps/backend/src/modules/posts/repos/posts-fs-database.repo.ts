@@ -3,6 +3,7 @@ import type { PostsRepo } from './posts.repo';
 import type { CursorPage } from '@/shared/types/cursor-page';
 import type { Post } from '../entities/post.entity';
 import type { StoredFile } from '@/shared/domain/stored-file/stored-file';
+import type { SearchModules } from '@/shared/domain/search/search.domain';
 
 export class PostsFsDatabaseRepo extends FsDatabaseRepo<Omit<Post, '_meta'>, Post> implements PostsRepo {
   /**
@@ -19,6 +20,21 @@ export class PostsFsDatabaseRepo extends FsDatabaseRepo<Omit<Post, '_meta'>, Pos
       },
       rows: posts,
     };
+  }
+
+  /**
+   * Filters posts by text or their prefixed slug.
+   */
+  async searchPosts(parameters: { query: string } & NonNullable<SearchModules['blog']>): Promise<Array<Post>> {
+    const normalizedQuery = parameters.query.toLowerCase();
+    const posts = await this.fsDatabaseFile.read();
+
+    return posts.filter((post) => {
+      const path = `${parameters.slugPrefix}/${post.slug}`;
+      return [post.text, path].some((value) => {
+        return value.toLowerCase().includes(normalizedQuery);
+      });
+    });
   }
 
   async findFirstPosts(parameters: { pageSize: number }): Promise<CursorPage<Post>> {

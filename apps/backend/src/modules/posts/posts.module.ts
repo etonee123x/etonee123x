@@ -18,6 +18,11 @@ import { PostSlugGenerator } from './services/post-slug-generator';
 import { TagRevalidator } from '@/infrastructure/revalidation/tag-revalidator';
 
 export class PostsModule extends Module {
+  /**
+   * Shared post service consumed by the posts and search controllers.
+   */
+  readonly postsService: PostsService;
+
   constructor() {
     const uploadsPath = appConfig.uploadsPath;
 
@@ -73,5 +78,6 @@ export class PostsModule extends Module {
     const postsController = new PostsController({ postsService });
 
     super({ controller: postsController });
+    this.postsService = postsService;
   }
 }

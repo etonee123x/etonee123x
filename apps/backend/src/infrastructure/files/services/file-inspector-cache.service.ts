@@ -13,12 +13,12 @@ interface FileInspectorCacheEntry {
   inspection: StoredFile;
 }
 
-// Content changes are represented by stat metadata; absolute path separates identical files in different locations.
-const createCacheKey = (parameters: { path: string; size: number; mtimeMs: number }) => {
-  return createHash('sha256').update(`${parameters.path}:${parameters.size}:${parameters.mtimeMs}`).digest('hex');
-};
-
 export class FileInspectorCacheService {
+  // Content changes are represented by stat metadata; absolute path separates identical files in different locations.
+  private static createCacheKey(parameters: { path: string; size: number; mtimeMs: number }) {
+    return createHash('sha256').update(`${parameters.path}:${parameters.size}:${parameters.mtimeMs}`).digest('hex');
+  }
+
   private readonly directoryCleaner = new DirectoryCleaner();
 
   private readonly directory: string;
@@ -29,11 +29,7 @@ export class FileInspectorCacheService {
   }
 
   private getCachePath(parameters: { path: string; size: number; mtimeMs: number }): string {
-    return nodePath.join(this.directory, `${createCacheKey(parameters)}.json`);
-  }
-
-  private isMissingDirectoryError(error: unknown): boolean {
-    return error instanceof Error && 'code' in error && error.code === 'ENOENT';
+    return nodePath.join(this.directory, `${FileInspectorCacheService.createCacheKey(parameters)}.json`);
   }
 
   async get(parameters: { path: string; size: number; mtimeMs: number }): Promise<StoredFile | null> {

@@ -33,7 +33,8 @@
   "GetExplorerDescription": {
     "common": {
       "soWhatWeHaveHere": "Оппа, что тут у нас? Папка {folderName}{fileDescription} и другие папки и файлы; с музыкой, картинками, видосиками",
-      "watch": ", смотреть {type} {fileName}",
+      "watch": ", смотри {watchableType} {fileName}",
+      "checkOutFile": ", зацени файл {fileName}",
       "image": "изображение",
       "video": "видео"
     },
@@ -73,6 +74,16 @@
   "Metadata": {
     "etonee123xSiteLogo": "Логотип сайта etonee123x"
   },
+  "Search": {
+    "search": "Поиск",
+    "blogCount": "Блог ({count})",
+    "contentCount": "Контент ({count})",
+    "searching": "Ищем…",
+    "noResults": "Ничего не найдено",
+    "couldNotSearch": "Не удалось выполнить поиск. Попробуй ещё раз.",
+    "searchDialogDescription": "Поиск по блогу и контенту.",
+    "enterAtLeastThreeCharacters": "Введи не менее 3 символов для поиска."
+  },
   "TheHeader": {
     "etonee123x": "etonee123x",
     "blog": "Блог",
@@ -108,6 +119,9 @@
     "cancel": "Отменить",
     "couldNotSavePost": "Не удалось сохранить пост",
     "thereAreNoMorePosts": "Больше постов нет"
+  },
+  "PostSearchResult": {
+    "attachmentCount": "{count, plural, one {# вложение} few {# вложения} many {# вложений} other {# вложения}}"
   },
   "PostDescription": {
     "aPostInMyBlog": "Пост в моём блоге, создан {date}. Вложений: {count}"
@@ -163,7 +177,7 @@
   },
   "ShareButton": {
     "share": "Поделиться",
-    "copied": "Скопировано!"
+    "shared": "Отправлено!"
   },
   "DownloadButton": {
     "downloadFile": "Скачать файл ({size})",

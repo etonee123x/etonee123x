@@ -2,7 +2,7 @@
 
 import { FILE_TYPES } from '@/entities/file/@x/folder-data';
 import { DownloadButton } from '@/features/file-download';
-import { share, ShareButton } from '@/features/share';
+import { ShareButton } from '@/features/share';
 import { type components } from '@/shared/api/openapi';
 import { checkExhaustive } from '@/shared/utils/check-exhaustive';
 import { CardFooter } from '@/shared/ui/ds/card';
@@ -44,7 +44,7 @@ const FileFooter = ({
 }>) => {
   // element.src is the direct URL to the file itself; href is the route inside the app that opens the file viewer.
   const onClickShareButton = () => {
-    return share({
+    return globalThis.navigator.share({
       title: element.name,
       url: new URL(href, globalThis.location.origin).toString(),
     });

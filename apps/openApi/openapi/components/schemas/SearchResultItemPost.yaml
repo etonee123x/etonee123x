@@ -1,0 +1,16 @@
+type: object
+properties:
+  kind:
+    type: string
+    enum:
+      - POST
+  data:
+    $ref: ./PostResponse.yaml
+  preview:
+    type: string
+    nullable: true
+    description: Text around the first match, or null when only the slug matches.
+required:
+  - kind
+  - data
+  - preview

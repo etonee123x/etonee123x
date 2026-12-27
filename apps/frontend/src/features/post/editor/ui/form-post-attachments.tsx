@@ -11,7 +11,7 @@ import { useGalleryContext, type GalleryItem } from '@/shared/lib/gallery';
 import { arrayMove, arraySwap } from '@dnd-kit/helpers';
 import { DragDropProvider, DragOverlay } from '@dnd-kit/react';
 import { isSortable, useSortable } from '@dnd-kit/react/sortable';
-import { cn } from 'cn';
+import { cn } from '@/shared/utils/cn';
 import { ArrowDown, ArrowUp, Grip, X } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ComponentProps, type Dispatch, type SetStateAction, memo, useEffect, useReducer, useState } from 'react';

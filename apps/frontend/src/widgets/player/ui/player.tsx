@@ -10,7 +10,7 @@ import { Slider } from '@/shared/ui/ds/slider';
 import { millisecondsToHumanReadable } from '@/shared/utils/milliseconds-to-human-readable';
 import { Temporal } from 'temporal-polyfill';
 import { useEventListener } from '@reactuses/core';
-import { share, ShareButton } from '@/features/share';
+import { ShareButton } from '@/features/share';
 import { Toggle } from '@/shared/ui/ds/toggle';
 import { useIsTouchOnly } from '@/shared/hooks/use-is-touch-only';
 import { useHasMounted } from '@/shared/hooks/use-has-mounted';
@@ -247,7 +247,7 @@ const PlayerShareButton = () => {
   const currentTrack = useAudioPlayer().currentTrack ?? throwError();
 
   const onClickShareButton = () => {
-    return share({
+    return globalThis.navigator.share({
       title: currentTrack.name,
       url: new URL('/explorer' + currentTrack.path, globalThis.location.origin).toString(),
     });
