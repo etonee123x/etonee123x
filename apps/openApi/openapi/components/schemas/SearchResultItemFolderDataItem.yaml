@@ -1,0 +1,13 @@
+type: object
+properties:
+  kind:
+    type: string
+    enum:
+      - FOLDER_DATA_ITEM
+  data:
+    oneOf:
+      - $ref: ./FolderDataItemFile.yaml
+      - $ref: ./FolderDataItemFolder.yaml
+required:
+  - kind
+  - data

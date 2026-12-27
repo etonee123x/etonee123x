@@ -16,6 +16,8 @@ servers:
 tags:
   - name: FolderData
     description: Folder browsing and files
+  - name: Search
+    description: Search posts, files, and folders
   - name: Posts
     description: Posts CRUD
   - name: Auth
@@ -34,6 +36,9 @@ paths:
 
   /one-time-token:
     $ref: paths/one-time-token.yaml
+
+  /search:
+    $ref: paths/search.yaml
 
   /posts:
     $ref: paths/posts.yaml

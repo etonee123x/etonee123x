@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 
 import { errorHandler } from '@/middlewares/error-handler.middleware';
+import { requestLogger } from '@/middlewares/request-logger.middleware';
 import { send404 } from '@/middlewares/send-404.middleware';
 import { appConfig } from '@/config/app-config';
 
@@ -13,15 +14,24 @@ import { FolderDataModule } from '@/modules/folder-data/folder-data.module';
 import { HealthModule } from '@/modules/health/health.module';
 import { OneTimeTokenModule } from '@/modules/one-time-token/one-time-token.module';
 import { ContactModule } from '@/modules/contact/contact.module';
+import { SearchModule } from '@/modules/search/search.module';
 
 export const createApp = () => {
   const router = Express.Router();
   const oneTimeTokenModule = new OneTimeTokenModule();
+  const postsModule = new PostsModule();
+  const folderDataModule = new FolderDataModule();
+  // Search shares configured services so it does not create duplicate storage or database instances.
+  const searchModule = new SearchModule({
+    postsService: postsModule.postsService,
+    folderDataService: folderDataModule.folderDataService,
+  });
 
   for (const module of [
-    new PostsModule(),
+    postsModule,
     new AuthModule({ oneTimeTokenService: oneTimeTokenModule.oneTimeTokenService }),
-    new FolderDataModule(),
+    folderDataModule,
+    searchModule,
     new HealthModule(),
     oneTimeTokenModule,
     new ContactModule(),
@@ -30,6 +40,7 @@ export const createApp = () => {
   }
 
   const app = Express() //
+    .use(requestLogger)
     .use(helmet())
     .use(
       cors({

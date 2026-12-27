@@ -59,6 +59,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search posts, files, and folders */
+        get: operations["searchContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/posts": {
         parameters: {
             query?: never;
@@ -145,6 +162,17 @@ export interface components {
         Error400: {
             message: string;
         };
+        SearchSlugPrefix: string;
+        SearchModuleConfigBlog: {
+            slugPrefix: components["schemas"]["SearchSlugPrefix"];
+        };
+        SearchModuleConfigFolderData: {
+            slugPrefix: components["schemas"]["SearchSlugPrefix"];
+        };
+        SearchModules: {
+            blog?: components["schemas"]["SearchModuleConfigBlog"];
+            explorer?: components["schemas"]["SearchModuleConfigFolderData"];
+        };
         /** @enum {string} */
         ItemType: "FOLDER" | "FILE";
         StoredFileBase: {
@@ -176,6 +204,15 @@ export interface components {
                 } | null;
             };
         };
+        FolderDataItemBase: {
+            name: string;
+            _meta: {
+                createdAt: number;
+                updatedAt: number;
+            };
+            path: string;
+        };
+        FolderDataItemAudio: components["schemas"]["StoredFileAudio"] & components["schemas"]["FolderDataItemBase"];
         StoredFileImage: components["schemas"]["StoredFileBase"] & {
             fileType: components["schemas"]["FileType"] & "IMAGE";
             metadata: {
@@ -183,6 +220,7 @@ export interface components {
                 height: number;
             };
         };
+        FolderDataItemImage: components["schemas"]["StoredFileImage"] & components["schemas"]["FolderDataItemBase"];
         StoredFileVideo: components["schemas"]["StoredFileBase"] & {
             fileType: components["schemas"]["FileType"] & "VIDEO";
             metadata: {
@@ -190,8 +228,19 @@ export interface components {
                 height: number;
             };
         };
+        FolderDataItemVideo: components["schemas"]["StoredFileVideo"] & components["schemas"]["FolderDataItemBase"];
         StoredFileUnknown: components["schemas"]["StoredFileBase"] & {
             fileType: components["schemas"]["FileType"] & "UNKNOWN";
+        };
+        FolderDataItemUnknown: components["schemas"]["StoredFileUnknown"] & components["schemas"]["FolderDataItemBase"];
+        FolderDataItemFile: components["schemas"]["FolderDataItemAudio"] | components["schemas"]["FolderDataItemImage"] | components["schemas"]["FolderDataItemVideo"] | components["schemas"]["FolderDataItemUnknown"];
+        FolderDataItemFolder: components["schemas"]["FolderDataItemBase"] & {
+            itemType: components["schemas"]["ItemType"] & "FOLDER";
+        };
+        SearchResultItemFolderDataItem: {
+            /** @enum {string} */
+            kind: "FOLDER_DATA_ITEM";
+            data: components["schemas"]["FolderDataItemFile"] | components["schemas"]["FolderDataItemFolder"];
         };
         StoredFile: components["schemas"]["StoredFileAudio"] | components["schemas"]["StoredFileImage"] | components["schemas"]["StoredFileVideo"] | components["schemas"]["StoredFileUnknown"];
         PostResponse: {
@@ -204,6 +253,19 @@ export interface components {
             text: string;
             attachments: components["schemas"]["StoredFile"][];
         };
+        SearchResultItemPost: {
+            /** @enum {string} */
+            kind: "POST";
+            data: components["schemas"]["PostResponse"];
+            /** @description Text around the first match, or null when only the slug matches. */
+            preview: string | null;
+        };
+        SearchResultItem: components["schemas"]["SearchResultItemFolderDataItem"] | components["schemas"]["SearchResultItemPost"];
+        SearchResponse: {
+            /** @description Total number of matching results */
+            total: number;
+            results: components["schemas"]["SearchResultItem"][];
+        };
         PostsResponse: {
             _meta: {
                 /** @description Total number of posts */
@@ -213,34 +275,26 @@ export interface components {
             };
             rows: components["schemas"]["PostResponse"][];
         };
+        /** @description The request body must not exceed 220 MiB. Combined uploaded file data must not exceed 200 MiB. */
         PostCreateRequest: {
+            /** @description Combined uploaded file data must not exceed 200 MiB. */
             files: string[];
             text: string;
+        };
+        Error413: {
+            message: string;
         };
         Error404: {
             message: string;
         };
+        /** @description The request body must not exceed 220 MiB. Combined uploaded file data must not exceed 200 MiB. */
         PostUpdateRequest: {
             text: string;
-            attachments: (components["schemas"]["StoredFile"] | null)[];
+            /** @description Existing attachment name IDs to retain in order; null slots are replaced by uploaded files. */
+            attachmentsIds: (string | null)[];
+            /** @description Combined uploaded file data must not exceed 200 MiB. */
             files: string[];
         };
-        FolderDataItemBase: {
-            name: string;
-            _meta: {
-                createdAt: number;
-                updatedAt: number;
-            };
-            path: string;
-        };
-        FolderDataItemFolder: components["schemas"]["FolderDataItemBase"] & {
-            itemType: components["schemas"]["ItemType"] & "FOLDER";
-        };
-        FolderDataItemAudio: components["schemas"]["StoredFileAudio"] & components["schemas"]["FolderDataItemBase"];
-        FolderDataItemImage: components["schemas"]["StoredFileImage"] & components["schemas"]["FolderDataItemBase"];
-        FolderDataItemVideo: components["schemas"]["StoredFileVideo"] & components["schemas"]["FolderDataItemBase"];
-        FolderDataItemUnknown: components["schemas"]["StoredFileUnknown"] & components["schemas"]["FolderDataItemBase"];
-        FolderDataItemFile: components["schemas"]["FolderDataItemAudio"] | components["schemas"]["FolderDataItemImage"] | components["schemas"]["FolderDataItemVideo"] | components["schemas"]["FolderDataItemUnknown"];
         FolderDataResponse: {
             folders: components["schemas"]["FolderDataItemFolder"][];
             files: components["schemas"]["FolderDataItemFile"][];
@@ -397,6 +451,44 @@ export interface operations {
             };
         };
     };
+    searchContent: {
+        parameters: {
+            query: {
+                /** @description Search query */
+                q: string;
+                /** @description JSON configuration for at least one module to search. Omitted modules are not searched. */
+                modules: string;
+                /** @description Maximum number of results */
+                limit?: number;
+                /** @description Number of results to skip */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Search results */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error400"];
+                };
+            };
+        };
+    };
     getPosts: {
         parameters: {
             query?: {
@@ -477,6 +569,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error401"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error413"];
                 };
             };
         };
@@ -572,6 +673,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error404"];
                 };
             };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error413"];
+                };
+            };
         };
     };
     getFolderData: {
@@ -645,3 +755,5 @@ export const storedFileImageFileTypeValues: ReadonlyArray<FlattenedDeepRequired<
 export const storedFileVideoFileTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StoredFileVideo"]["fileType"]> = ["VIDEO"];
 export const storedFileUnknownFileTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StoredFileUnknown"]["fileType"]> = ["UNKNOWN"];
 export const folderDataItemFolderItemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FolderDataItemFolder"]["itemType"]> = ["FOLDER"];
+export const searchResultItemFolderDataItemKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SearchResultItemFolderDataItem"]["kind"]> = ["FOLDER_DATA_ITEM"];
+export const searchResultItemPostKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SearchResultItemPost"]["kind"]> = ["POST"];

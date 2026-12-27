@@ -51,7 +51,7 @@ const eslintConfig = defineConfig([
         { type: 'app', pattern: 'src/app/**' },
         { type: 'widget', pattern: 'src/widgets/*/**', capture: ['slice'] },
         { type: 'feature', pattern: 'src/features/*/*/**', capture: ['family', 'slice'] },
-        // FSD public API for cross-imports: `entities/<owner>/@x/<consumer>.ts`. Must come before the
+        // FSD public API for cross-imports: `entities/<owner>/@x/<consumer>.ts` or `<consumer>/index.ts`. Must come before the
         // generic `entity` descriptor below (more specific pattern wins as the primary type).
         { type: 'entity-x', pattern: 'src/entities/*/@x', capture: ['slice'] },
         { type: 'entity', pattern: 'src/entities/*/**', capture: ['slice'] },
@@ -181,8 +181,8 @@ const eslintConfig = defineConfig([
                 },
               },
             },
-            // FSD cross-imports: an entity may import another entity's `@x/<slice>.ts` public API only
-            // when `<slice>.ts` matches its own slice, i.e. `entities/order/@x/product.ts` is importable
+            // FSD cross-imports: an entity may import another entity's `@x/<slice>` public API only
+            // when `<slice>` matches its own slice, i.e. `entities/order/@x/product.ts` is importable
             // only from `entities/product`.
             {
               from: { element: { type: 'entity' } },
@@ -190,7 +190,7 @@ const eslintConfig = defineConfig([
                 to: {
                   element: {
                     type: 'entity-x',
-                    fileInternalPath: '!{{ from.element.captured.slice }}.ts',
+                    fileInternalPath: '!{{ from.element.captured.slice }}{.ts,.tsx,/index.ts,/index.tsx}',
                   },
                 },
               },

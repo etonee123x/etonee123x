@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_ENV=development tsx watch src",
+    "dev:https": "CAROOT=\"$(mkcert -CAROOT)\" && { test -r \"$CAROOT/rootCA.pem\" || { echo 'mkcert root CA not found; run mkcert -install' >&2; exit 1; }; } && NEXT_SERVER_URL=https://localhost:3000 NODE_EXTRA_CA_CERTS=\"$CAROOT/rootCA.pem\" npm run dev",
     "dev:generateAuthUrl": "cross-env tsx src/scripts/generate-auth-url",
     "start": "cross-env tsx src",
     "test": "vitest run",

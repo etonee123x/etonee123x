@@ -22,7 +22,7 @@ export default async function Home() {
 
   return (
     <section className="layout-container mb-6">
-      <h1 className="h1 mb-6">{t('indexPage')}</h1>
+      <h1 className="mb-6">{t('indexPage')}</h1>
       {explorerWidget || blogWidget ? (
         <div className="flex flex-col gap-5">
           {explorerWidget}

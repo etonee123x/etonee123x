@@ -7,6 +7,7 @@ import { appConfig } from '@/config/app-config';
 import { FsDatabaseFile } from '@/infrastructure/fs-database-file';
 import { PostsFsDatabaseRepo } from '@/modules/posts/repos/posts-fs-database.repo';
 import type { Post } from '@/modules/posts/entities/post.entity';
+import { FILE_TYPES, ITEM_TYPES } from '@/shared/domain/file-types/file-types.domain';
 
 const buildPost = (id: string, createdAt: number): Post => {
   return {
@@ -42,6 +43,9 @@ describe('PostsFsDatabaseRepo', () => {
     const repo = new PostsFsDatabaseRepo({ fsDatabaseFile });
     const createdPost = await repo.createPost({ slug: 'post-1', text: 'original', attachments: [] });
 
+    // A newly created post starts with identical creation and update timestamps.
+    expect(createdPost._meta.updatedAt).toBe(createdPost._meta.createdAt);
+
     await repo.updatePostById({ id: createdPost._meta.id, text: 'updated', attachments: [] });
 
     const persistedPost = await repo.findPostById({ id: createdPost._meta.id });
@@ -63,6 +67,53 @@ describe('PostsFsDatabaseRepo', () => {
 
     expect(page.rows).toEqual(posts);
     expect(page._meta).toEqual({ total: 3, cursorPrevious: null, cursorNext: null });
+  });
+
+  it('searchPosts matches text and slug case-insensitively but ignores attachment names', async () => {
+    const posts = [
+      { ...buildPost('1', 500), text: 'Classical MUSIC' },
+      { ...buildPost('2', 400), slug: 'music-post' },
+      {
+        ...buildPost('3', 300),
+        attachments: [
+          {
+            name: 'music.mp3',
+            size: 1,
+            extension: 'mp3',
+            itemType: ITEM_TYPES.FILE,
+            _meta: { createdAt: 1, updatedAt: 1 },
+            src: '/uploads/music.mp3',
+            fileType: FILE_TYPES.UNKNOWN,
+          },
+        ],
+      },
+      buildPost('4', 200),
+    ];
+    const fsDatabaseFile = {
+      read: vi.fn().mockResolvedValue(posts),
+    };
+    const repo = new PostsFsDatabaseRepo({ fsDatabaseFile: fsDatabaseFile as never });
+
+    const matches = await repo.searchPosts({ query: 'music', slugPrefix: '/blog' });
+
+    expect(
+      matches.map((post) => {
+        return post._meta.id;
+      }),
+    ).toEqual(['1', '2']);
+    expect(fsDatabaseFile.read).toHaveBeenCalledOnce();
+  });
+
+  it('matches configured post paths across the prefix and slug boundary', async () => {
+    const posts = [
+      { ...buildPost('1', 500), slug: 'music' },
+      { ...buildPost('2', 400), slug: 'other' },
+    ];
+    const repo = new PostsFsDatabaseRepo({ fsDatabaseFile: { read: vi.fn().mockResolvedValue(posts) } as never });
+
+    await expect(repo.searchPosts({ query: '/BLOG', slugPrefix: '/blog' })).resolves.toEqual(posts);
+    await expect(repo.searchPosts({ query: 'blog/mus', slugPrefix: '/blog' })).resolves.toEqual([posts[0]]);
+    await expect(repo.searchPosts({ query: '/blog', slugPrefix: '/other' })).resolves.toEqual([]);
   });
 
   it('findFirstPosts returns first page and next cursor', async () => {

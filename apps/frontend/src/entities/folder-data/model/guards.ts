@@ -70,3 +70,9 @@ export const isFolderDataItemFileImage = (
     typeof objectGet(parameter, 'metadata.height') === 'number'
   );
 };
+
+export const isFolderDataItemFileUnknown = (
+  parameter: unknown,
+): parameter is components['schemas']['FolderDataItemUnknown'] => {
+  return isFolderDataItemFileBase(parameter) && objectGet(parameter, 'fileType') === FILE_TYPES.UNKNOWN;
+};

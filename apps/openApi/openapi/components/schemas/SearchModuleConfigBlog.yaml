@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - slugPrefix
+properties:
+  slugPrefix:
+    $ref: ./SearchSlugPrefix.yaml

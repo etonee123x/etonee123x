@@ -25,7 +25,7 @@ export default async function ContactMePage() {
 
   return (
     <section className="layout-container mb-6">
-      <h1 className="h1 mb-6">{t('contactMe')}</h1>
+      <h1 className="mb-6">{t('contactMe')}</h1>
       <ContactMeForm />
     </section>
   );

@@ -2,7 +2,7 @@
 
 import { usePostDescription } from '@/entities/post';
 import { FILE_TYPES } from '@/entities/file';
-import { share, ShareButton } from '@/features/share';
+import { ShareButton } from '@/features/share';
 import { Link } from '@/i18n/navigation';
 import type { components } from '@/shared/api/openapi';
 import { useGalleryContext } from '@/shared/lib/gallery';
@@ -75,7 +75,7 @@ export const Post = ({
   };
 
   const onClickShareButton = () => {
-    return share({
+    return globalThis.navigator.share({
       title: globalThis.document.title,
       url: new URL(`/blog/${post.slug}`, globalThis.location.origin).toString(),
       text: post.text || undefined,
@@ -138,7 +138,7 @@ export const Post = ({
                 </time>
               )}
             </Link>
-            <ShareButton onClick={onClickShareButton} variant="secondary" />
+            <ShareButton size="icon" onClick={onClickShareButton} variant="secondary" />
             {afterFooterButtons && (
               <>
                 <Separator orientation="vertical" className="h-6 my-auto" />

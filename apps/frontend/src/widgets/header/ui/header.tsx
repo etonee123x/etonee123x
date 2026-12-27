@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { HeaderSettings } from './header-settings';
 import { HeaderContainer } from './header-container';
 import { BrandLink } from './brand-link';
+import { SearchDialog } from '@/features/search';
 
 export const Header = async ({ className }: Readonly<HTMLProps<HTMLDivElement>>) => {
   const t = await getTranslations('TheHeader');
@@ -26,11 +27,14 @@ export const Header = async ({ className }: Readonly<HTMLProps<HTMLDivElement>>)
   ];
 
   return (
-    <HeaderContainer className={cn('flex items-start gap-2 py-1', className)}>
-      <div className="-ms-2.5 flex min-w-0 flex-1 flex-wrap items-center gap-y-1">
+    <HeaderContainer className={cn('py-1', className)}>
+      <div className="grid grid-cols-[1fr_1fr_auto] sm:flex items-center gap-2 -ms-2.5">
+        {/* Keep mobile grid until the desktop row can fit without wrapping navigation links. */}
         <BrandLink>{t('etonee123x')}</BrandLink>
-        <NavigationMenu className="min-w-0 max-w-none flex-1 basis-auto justify-start">
-          <NavigationMenuList className="w-full min-w-0 flex-wrap justify-start">
+        <SearchDialog className="sm:order-2 ms-auto w-fit" />
+        <HeaderSettings className="sm:order-3" />
+        <NavigationMenu className="col-span-3 sm:order-1">
+          <NavigationMenuList className="">
             {NAVIGATION_MENU_ITEMS.map((navigationMenuItem) => {
               return (
                 <NavigationMenuItem key={navigationMenuItem.href}>
@@ -41,7 +45,6 @@ export const Header = async ({ className }: Readonly<HTMLProps<HTMLDivElement>>)
           </NavigationMenuList>
         </NavigationMenu>
       </div>
-      <HeaderSettings className="ms-auto shrink-0" />
     </HeaderContainer>
   );
 };

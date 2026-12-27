@@ -147,7 +147,7 @@ export default async function Blog({
     <HydrationBoundary state={dehydrate(queryClient)}>
       <section className="layout-container mb-6">
         {/* Keep Blog as the page heading and add selected-post context for screen readers. */}
-        <h1 className="h1 mb-6">
+        <h1 className="mb-6">
           {t('blog')}
           {selectedPostDescription && <span className="sr-only"> {selectedPostDescription}</span>}
         </h1>

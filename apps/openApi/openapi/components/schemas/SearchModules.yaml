@@ -1,0 +1,8 @@
+type: object
+additionalProperties: false
+minProperties: 1
+properties:
+  blog:
+    $ref: ./SearchModuleConfigBlog.yaml
+  explorer:
+    $ref: ./SearchModuleConfigFolderData.yaml

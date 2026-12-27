@@ -1,0 +1,4 @@
+type: object
+oneOf:
+  - $ref: ./SearchResultItemFolderDataItem.yaml
+  - $ref: ./SearchResultItemPost.yaml

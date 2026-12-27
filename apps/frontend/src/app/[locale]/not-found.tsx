@@ -21,7 +21,7 @@ export default async function NotFoundPage() {
       <Empty>
         <EmptyHeader>
           <EmptyTitle>
-            <h1 className="h1">404</h1>
+            <h1>404</h1>
           </EmptyTitle>
           <EmptyDescription>{t('pageNotFoundItMayHaveBeenRemoved')}</EmptyDescription>
         </EmptyHeader>
